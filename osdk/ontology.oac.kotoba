@@ -6,65 +6,68 @@
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-houbun")
   (:iri-base "https://itonami.cloud/ns/houbun-article-corpus#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
   (class :houbun-article-corpus/StatuteRecord
     (:extends [:kotoba/Resource])
-    (:implements [:houbun-article-corpus/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :houbun-article-corpus/entityId)
-    (:required [:houbun-article-corpus/entityId :houbun-article-corpus/jurisdictionCode :houbun-article-corpus/officialTitle :houbun-article-corpus/enactedDate :houbun-article-corpus/effectiveDate :houbun-article-corpus/isInForce :houbun-article-corpus/isicRev5Code])
-    (:invariant "Each ArticleProvision must have a unique contentHash; no two non-superseded provisions may share the same contentHash within the same parent")
-    (:meaning "Content-addressed identity for a single article provision, ensuring that citations resolve to the exact text version."))
-
-  (class :houbun-article-corpus/ArticleProvision
-    (:extends [:kotoba/Resource])
-    (:implements [:houbun-article-corpus/DomainGovernedArtifact])
-    (:primary-key :houbun-article-corpus/entityId)
-    (:required [:houbun-article-corpus/entityId :houbun-article-corpus/articleNumber :houbun-article-corpus/fullText :houbun-article-corpus/contentHash :houbun-article-corpus/versionOrdinal :houbun-article-corpus/lastModified :houbun-article-corpus/isSuperseded])
-    (:invariant "Every AmendmentEvent must reference exactly one priorContentHash and one newContentHash; the lineage must form a directed acyclic graph with")
-    (:meaning "Tracks the chain of amendments from a prior provision to its current version, preserving resolvable history."))
-
-  (class :houbun-article-corpus/AmendmentEvent
-    (:extends [:kotoba/Resource])
-    (:implements [:houbun-article-corpus/DomainGovernedArtifact])
-    (:primary-key :houbun-article-corpus/entityId)
-    (:required [:houbun-article-corpus/entityId :houbun-article-corpus/amendmentDate :houbun-article-corpus/amendmentTitle :houbun-article-corpus/priorContentHash :houbun-article-corpus/newContentHash :houbun-article-corpus/isRatified])
-    (:invariant "No objectType in this ontology may contain properties referencing contract types, organisation records, company registry entries, or legal s")
-    (:meaning "Enforces the repository boundary that houbun holds only the full text of law and nothing else (no contract types, organisation records, or l"))
+    (:required [:houbun-article-corpus/entityId :houbun-article-corpus/jurisdictionCode :houbun-article-corpus/officialTitle :houbun-article-corpus/enactmentDate :houbun-article-corpus/effectiveDate :houbun-article-corpus/isCurrentVersion :houbun-article-corpus/articleCount])
+    (:invariant "Every ArticleProvision.entityId must be globally unique and immutable; amendments must mint a new entityId rather than mutate the existing o")
+    (:meaning "Invariant guard ensuring each article provision has a unique, immutable entityId that is never reused across versions."))
 
   (class :houbun-article-corpus/TreatyRecord
     (:extends [:kotoba/Resource])
-    (:implements [:houbun-article-corpus/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :houbun-article-corpus/entityId)
-    (:required [:houbun-article-corpus/entityId :houbun-article-corpus/treatyName :houbun-article-corpus/signatoryCount :houbun-article-corpus/entryIntoForceDate :houbun-article-corpus/depositaryAuthority :houbun-article-corpus/isOpenForSignature])
-    (:invariant "Any SurfaceDiscrepancy record with isResolved=false must be tracked in docs/adr/ and block promotion to production until resolved.")
-    (:meaning "Governs the requirement that all six self-description surfaces (AGENTS.md, kotodama.jsonld, PROJECT.jsonld, kotoba/README.md, xrpc-adapter/R"))
+    (:required [:houbun-article-corpus/entityId :houbun-article-corpus/treatyNumber :houbun-article-corpus/signatoryCount :houbun-article-corpus/entryIntoForceDate :houbun-article-corpus/isInForce :houbun-article-corpus/depositaryAuthority])
+    (:invariant "AmendmentEvent.priorProvisionId and newProvisionId must both resolve to existing ArticleProvision entities; no orphan references are permitt")
+    (:meaning "Enforces that every AmendmentEvent carries both priorProvisionId and newProvisionId, preserving the full amendment chain."))
+
+  (class :houbun-article-corpus/ArticleProvision
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :houbun-article-corpus/entityId)
+    (:required [:houbun-article-corpus/entityId :houbun-article-corpus/articleNumber :houbun-article-corpus/provisionText :houbun-article-corpus/versionDigest :houbun-article-corpus/amendmentCount :houbun-article-corpus/lastAmendedAt :houbun-article-corpus/isSuperseded])
+    (:invariant "A CorpusIngestRun with executionMode 'VALIDATE_ONLY' must have a non-null validationDigest; 'VALIDATE_AND_EXECUTE' requires the digest to ma")
+    (:meaning "Guards the consistency of provision text across ingested sources by binding validationDigest to executionMode."))
+
+  (class :houbun-article-corpus/AmendmentEvent
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :houbun-article-corpus/entityId)
+    (:required [:houbun-article-corpus/entityId :houbun-article-corpus/amendmentDate :houbun-article-corpus/amendmentType :houbun-article-corpus/priorProvisionId :houbun-article-corpus/newProvisionId :houbun-article-corpus/promulgatedAt])
+    (:invariant "CorpusIngestRun.egressPermitted must be explicitly set before execution; runs with egressPermitted=false must not produce outbound network c")
+    (:meaning "Enforces ADR-2608130100 egress policy by gating corpus ingestion on the egressPermitted flag."))
 
   (class :houbun-article-corpus/CorpusIngestRun
     (:extends [:kotoba/Resource])
-    (:implements [:houbun-article-corpus/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :houbun-article-corpus/entityId)
-    (:required [:houbun-article-corpus/entityId :houbun-article-corpus/sourceCorpusUri :houbun-article-corpus/startedAt :houbun-article-corpus/completedAt :houbun-article-corpus/provisionsProcessed :houbun-article-corpus/isSuccessful])
-    (:invariant "Every ArticleProvision must be linked to exactly one parent aggregate (StatuteRecord or TreatyRecord); orphan provisions without a parent ar")
-    (:meaning "Defines the structural relationship where StatuteRecord and TreatyRecord aggregate ArticleProvisions as their constituent legal text units."))
+    (:required [:houbun-article-corpus/entityId :houbun-article-corpus/sourceUri :houbun-article-corpus/startedAt :houbun-article-corpus/completedAt :houbun-article-corpus/provisionsIngested])
+    (:invariant "SurfaceDiscrepancy.isResolved must transition from false to true only when both sourceAUri and sourceBUri have been reconciled or explicitly")
+    (:meaning "Ensures that flagged surface discrepancies are tracked to resolution with a clear audit trail."))
 
   (class :houbun-article-corpus/SurfaceDiscrepancy
     (:extends [:kotoba/Resource])
-    (:implements [:houbun-article-corpus/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :houbun-article-corpus/entityId)
-    (:required [:houbun-article-corpus/entityId :houbun-article-corpus/sourceFile :houbun-article-corpus/discrepancyType :houbun-article-corpus/description :houbun-article-corpus/detectedAt :houbun-article-corpus/isResolved])
+    (:required [:houbun-article-corpus/entityId :houbun-article-corpus/provisionId :houbun-article-corpus/sourceAuri :houbun-article-corpus/sourceBuri :houbun-article-corpus/discrepancyType :houbun-article-corpus/severity :houbun-article-corpus/flaggedAt])
     (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "Recorded inconsistency between the repository's self-descriptions (AGENTS.md, kotodama.jsonld, PROJECT.jsonld, etc.) as tracked by ADR-0001."))
+    (:meaning "Flagged discrepancy between textual surfaces of a provision across different sources or versions, per ADR-0001."))
 
-  (relation :houbun-article-corpus/containsArticleProvision
+  (relation :houbun-article-corpus/statuteContainsProvision
     (:from :houbun-article-corpus/StatuteRecord)
-    (:to :houbun-article-corpus/ArticleProvision)
-    (:foreign-key :houbun-article-corpus/entityId))
-
-  (relation :houbun-article-corpus/amendsArticleProvision
-    (:from :houbun-article-corpus/AmendmentEvent)
     (:to :houbun-article-corpus/ArticleProvision)
     (:foreign-key :houbun-article-corpus/entityId))
 
@@ -73,44 +76,61 @@
     (:to :houbun-article-corpus/ArticleProvision)
     (:foreign-key :houbun-article-corpus/entityId))
 
+  (relation :houbun-article-corpus/amendmentAmendsProvision
+    (:from :houbun-article-corpus/AmendmentEvent)
+    (:to :houbun-article-corpus/ArticleProvision)
+    (:foreign-key :houbun-article-corpus/entityId))
+
   (relation :houbun-article-corpus/ingestRunProducedProvision
     (:from :houbun-article-corpus/CorpusIngestRun)
     (:to :houbun-article-corpus/ArticleProvision)
     (:foreign-key :houbun-article-corpus/entityId))
 
-  (relation :houbun-article-corpus/flagsSurfaceDiscrepancy
-    (:from :houbun-article-corpus/StatuteRecord)
-    (:to :houbun-article-corpus/SurfaceDiscrepancy)
+  (relation :houbun-article-corpus/discrepancyAffectsProvision
+    (:from :houbun-article-corpus/SurfaceDiscrepancy)
+    (:to :houbun-article-corpus/ArticleProvision)
     (:foreign-key :houbun-article-corpus/entityId))
 
-  (action :houbun-article-corpus/mint-article-provision
-    (:target :houbun-article-corpus/ArticleProvision)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Create a new article provision record with content-addressed identity, incrementing the version ordinal from the prior provision."))
+  (cross-relation :houbun-article-corpus/houbunArticleCorpusToRepositoryAnchor
+    (:from :houbun-article-corpus/StatuteRecord)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :houbun-article-corpus/repositoryAnchorId))
 
-  (action :houbun-article-corpus/record-amendment-event
-    (:target :houbun-article-corpus/AmendmentEvent)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Log an amendment event linking a prior and new content hash, marking the prior provision as superseded."))
-
-  (action :houbun-article-corpus/ingest-corpus-source
-    (:target :houbun-article-corpus/CorpusIngestRun)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Initiate a new corpus ingest run for a given source URI, tracking progress and success status."))
-
-  (action :houbun-article-corpus/flag-surface-discrepancy
-    (:target :houbun-article-corpus/SurfaceDiscrepancy)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Record a newly detected inconsistency between repository self-descriptions for triage and resolution."))
+  (cross-relation :houbun-article-corpus/houbunArticleCorpusToCanonicalParent
+    (:from :houbun-article-corpus/StatuteRecord)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :houbun-article-corpus/canonicalTargetId))
 
   (action :houbun-article-corpus/promulgate-statute-record
     (:target :houbun-article-corpus/StatuteRecord)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Create or update a statute aggregate record, setting effective date and in-force status."))
+    (:meaning "Create or update a statute record with validated metadata, setting isCurrentVersion and articleCount."))
+
+  (action :houbun-article-corpus/mint-article-provision
+    (:target :houbun-article-corpus/ArticleProvision)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Mint a new article provision identity from an amendment event, computing versionDigest and linking to parent statute or treaty."))
+
+  (action :houbun-article-corpus/record-amendment-event
+    (:target :houbun-article-corpus/AmendmentEvent)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Record an amendment event carrying lineage between prior and new provision identities."))
+
+  (action :houbun-article-corpus/ingest-corpus-source
+    (:target :houbun-article-corpus/CorpusIngestRun)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Initiate a corpus ingestion run with validation digest and execution mode, tracking source URI and egress posture."))
+
+  (action :houbun-article-corpus/flag-surface-discrepancy
+    (:target :houbun-article-corpus/SurfaceDiscrepancy)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Flag a textual discrepancy between two source surfaces of an article provision, per ADR-0001 surface discrepancy protocol."))
 
 )

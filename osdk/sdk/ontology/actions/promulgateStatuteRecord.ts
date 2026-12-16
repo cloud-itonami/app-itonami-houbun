@@ -11,6 +11,18 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace promulgateStatuteRecord {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    articleCount: {
+      displayName: 'ArticleCount';
+      multiplicity: false;
+      nullable: true;
+      type: 'integer';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -29,8 +41,8 @@ export namespace promulgateStatuteRecord {
       nullable: false;
       type: 'boolean';
     };
-    enactedDate: {
-      displayName: 'EnactedDate';
+    enactmentDate: {
+      displayName: 'EnactmentDate';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
@@ -53,14 +65,8 @@ export namespace promulgateStatuteRecord {
       nullable: false;
       type: 'string';
     };
-    isicRev5Code: {
-      displayName: 'IsicRev5Code';
-      multiplicity: false;
-      nullable: true;
-      type: 'string';
-    };
-    isInForce: {
-      displayName: 'IsInForce';
+    isCurrentVersion: {
+      displayName: 'IsCurrentVersion';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
@@ -75,6 +81,18 @@ export namespace promulgateStatuteRecord {
       displayName: 'OfficialTitle';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -92,16 +110,20 @@ export namespace promulgateStatuteRecord {
   };
 
   /**
-   * Create or update a statute aggregate record, setting effective date and in-force status.
+   * Create or update a statute record with validated metadata, setting isCurrentVersion and articleCount.
    */
   export interface Params {
+    readonly articleCount?: ActionParam.PrimitiveType<'integer'> | null;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly effectiveDate?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly enactedDate: ActionParam.PrimitiveType<'timestamp'>;
+    readonly enactmentDate: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly entityId: ActionParam.PrimitiveType<'string'>;
 
@@ -109,13 +131,15 @@ export namespace promulgateStatuteRecord {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isicRev5Code?: ActionParam.PrimitiveType<'string'> | null;
-
-    readonly isInForce?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isCurrentVersion?: ActionParam.PrimitiveType<'boolean'> | null;
 
     readonly jurisdictionCode: ActionParam.PrimitiveType<'string'>;
 
     readonly officialTitle: ActionParam.PrimitiveType<'string'>;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,7 +149,7 @@ export namespace promulgateStatuteRecord {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Create or update a statute aggregate record, setting effective date and in-force status.
+     * Create or update a statute record with validated metadata, setting isCurrentVersion and articleCount.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: promulgateStatuteRecord.Params,
@@ -140,30 +164,33 @@ export namespace promulgateStatuteRecord {
 }
 
 /**
- * Create or update a statute aggregate record, setting effective date and in-force status.
+ * Create or update a statute record with validated metadata, setting isCurrentVersion and articleCount.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"integer">} [articleCount]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"timestamp">} [effectiveDate]
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
- * @param {ActionParam.PrimitiveType<"timestamp">} enactedDate
+ * @param {ActionParam.PrimitiveType<"timestamp">} enactmentDate
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} [isicRev5Code]
- * @param {ActionParam.PrimitiveType<"boolean">} [isInForce]
+ * @param {ActionParam.PrimitiveType<"boolean">} [isCurrentVersion]
  * @param {ActionParam.PrimitiveType<"string">} jurisdictionCode
  * @param {ActionParam.PrimitiveType<"string">} officialTitle
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface promulgateStatuteRecord extends ActionDefinition<promulgateStatuteRecord.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'promulgateStatuteRecord';
-    description: 'Create or update a statute aggregate record, setting effective date and in-force status.';
+    description: 'Create or update a statute record with validated metadata, setting isCurrentVersion and articleCount.';
     displayName: 'Promulgate Statute Record';
     modifiedEntities: {
       StatuteRecord: {

@@ -2,7 +2,7 @@
   "actionTypes": {
     "flag-surface-discrepancy": {
       "apiName": "flag-surface-discrepancy",
-      "description": "Record a newly detected inconsistency between repository self-descriptions for triage and resolution.",
+      "description": "Flag a textual discrepancy between two source surfaces of an article provision, per ADR-0001 surface discrepancy protocol.",
       "displayName": "Flag Surface Discrepancy",
       "operations": [
         {
@@ -11,6 +11,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -20,31 +29,13 @@
           "required": true,
           "typeClasses": []
         },
-        "description": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "Description",
-          "required": true,
-          "typeClasses": []
-        },
-        "detectedAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "DetectedAt",
-          "required": false,
-          "typeClasses": []
-        },
         "discrepancyType": {
           "dataType": {
             "type": "string"
           },
           "description": "",
           "displayName": "DiscrepancyType",
-          "required": true,
+          "required": false,
           "typeClasses": []
         },
         "egressPermitted": {
@@ -92,6 +83,15 @@
             }
           }
         },
+        "flaggedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "FlaggedAt",
+          "required": false,
+          "typeClasses": []
+        },
         "governanceStatus": {
           "dataType": {
             "type": "string"
@@ -127,21 +127,57 @@
             }
           }
         },
-        "isResolved": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "IsResolved",
-          "required": false,
-          "typeClasses": []
-        },
-        "sourceFile": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "SourceFile",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "provisionId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ProvisionId",
+          "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "severity": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "Severity",
+          "required": false,
+          "typeClasses": []
+        },
+        "sourceAuri": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "SourceAuri",
+          "required": true,
+          "typeClasses": []
+        },
+        "sourceBuri": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "SourceBuri",
           "required": true,
           "typeClasses": []
         },
@@ -169,7 +205,7 @@
     },
     "ingest-corpus-source": {
       "apiName": "ingest-corpus-source",
-      "description": "Initiate a new corpus ingest run for a given source URI, tracking progress and success status.",
+      "description": "Initiate a corpus ingestion run with validation digest and execution mode, tracking source URI and egress posture.",
       "displayName": "Ingest Corpus Source",
       "operations": [
         {
@@ -178,6 +214,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "completedAt": {
           "dataType": {
             "type": "timestamp"
@@ -276,30 +321,39 @@
             }
           }
         },
-        "isSuccessful": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "IsSuccessful",
-          "required": false,
-          "typeClasses": []
-        },
-        "provisionsProcessed": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "ProvisionsProcessed",
-          "required": false,
-          "typeClasses": []
-        },
-        "sourceCorpusUri": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "SourceCorpusUri",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "provisionsIngested": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "ProvisionsIngested",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "sourceUri": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "SourceUri",
           "required": true,
           "typeClasses": []
         },
@@ -336,7 +390,7 @@
     },
     "mint-article-provision": {
       "apiName": "mint-article-provision",
-      "description": "Create a new article provision record with content-addressed identity, incrementing the version ordinal from the prior provision.",
+      "description": "Mint a new article provision identity from an amendment event, computing versionDigest and linking to parent statute or treaty.",
       "displayName": "Mint Article Provision",
       "operations": [
         {
@@ -345,6 +399,15 @@
         }
       ],
       "parameters": {
+        "amendmentCount": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "AmendmentCount",
+          "required": false,
+          "typeClasses": []
+        },
         "articleNumber": {
           "dataType": {
             "type": "string"
@@ -354,13 +417,13 @@
           "required": true,
           "typeClasses": []
         },
-        "contentHash": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ContentHash",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -416,15 +479,6 @@
               }
             }
           }
-        },
-        "fullText": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "FullText",
-          "required": true,
-          "typeClasses": []
         },
         "governanceStatus": {
           "dataType": {
@@ -470,12 +524,39 @@
           "required": false,
           "typeClasses": []
         },
-        "lastModified": {
+        "lastAmendedAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "LastModified",
+          "displayName": "LastAmendedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "provisionText": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ProvisionText",
+          "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -497,13 +578,13 @@
           "required": true,
           "typeClasses": []
         },
-        "versionOrdinal": {
+        "versionDigest": {
           "dataType": {
-            "type": "integer"
+            "type": "string"
           },
           "description": "",
-          "displayName": "VersionOrdinal",
-          "required": false,
+          "displayName": "VersionDigest",
+          "required": true,
           "typeClasses": []
         }
       },
@@ -512,7 +593,7 @@
     },
     "promulgate-statute-record": {
       "apiName": "promulgate-statute-record",
-      "description": "Create or update a statute aggregate record, setting effective date and in-force status.",
+      "description": "Create or update a statute record with validated metadata, setting isCurrentVersion and articleCount.",
       "displayName": "Promulgate Statute Record",
       "operations": [
         {
@@ -521,6 +602,24 @@
         }
       ],
       "parameters": {
+        "articleCount": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "ArticleCount",
+          "required": false,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -548,12 +647,12 @@
           "required": true,
           "typeClasses": []
         },
-        "enactedDate": {
+        "enactmentDate": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "EnactedDate",
+          "displayName": "EnactmentDate",
           "required": true,
           "typeClasses": []
         },
@@ -628,21 +727,12 @@
             }
           }
         },
-        "isInForce": {
+        "isCurrentVersion": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsInForce",
-          "required": false,
-          "typeClasses": []
-        },
-        "isicRev5Code": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "IsicRev5Code",
+          "displayName": "IsCurrentVersion",
           "required": false,
           "typeClasses": []
         },
@@ -662,6 +752,24 @@
           "description": "",
           "displayName": "OfficialTitle",
           "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -688,7 +796,7 @@
     },
     "record-amendment-event": {
       "apiName": "record-amendment-event",
-      "description": "Log an amendment event linking a prior and new content hash, marking the prior provision as superseded.",
+      "description": "Record an amendment event carrying lineage between prior and new provision identities.",
       "displayName": "Record Amendment Event",
       "operations": [
         {
@@ -706,13 +814,22 @@
           "required": true,
           "typeClasses": []
         },
-        "amendmentTitle": {
+        "amendmentType": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "AmendmentTitle",
+          "displayName": "AmendmentType",
           "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -804,31 +921,49 @@
             }
           }
         },
-        "isRatified": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "IsRatified",
-          "required": false,
-          "typeClasses": []
-        },
-        "newContentHash": {
+        "newProvisionId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "NewContentHash",
+          "displayName": "NewProvisionId",
           "required": false,
           "typeClasses": []
         },
-        "priorContentHash": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "PriorContentHash",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "priorProvisionId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "PriorProvisionId",
           "required": true,
+          "typeClasses": []
+        },
+        "promulgatedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "PromulgatedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -856,117 +991,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-houbun under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "AmendmentEvent": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -978,7 +1105,7 @@
           "apiName": "amendedProvisions",
           "cardinality": "MANY",
           "displayName": "amendedProvisions",
-          "linkTypeRid": "ri.AmendmentEvent.amends-article-provision.ArticleProvision",
+          "linkTypeRid": "ri.AmendmentEvent.amendment-amends-provision.ArticleProvision",
           "objectTypeApiName": "ArticleProvision",
           "status": "ACTIVE"
         }
@@ -987,7 +1114,7 @@
         "aliases": [],
         "apiName": "AmendmentEvent",
         "datasources": [],
-        "description": "Record of a legislative amendment that mints a new article identity while keeping the prior version resolvable.",
+        "description": "Recorded amendment event carrying lineage between article provision versions; each event mints a new provision identity.",
         "displayName": "Amendment Event",
         "icon": {
           "color": "#2D72D2",
@@ -1009,12 +1136,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "amendmentTitle": {
+          "amendmentType": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "AmendmentTitle",
-            "rid": "ri.AmendmentEvent.amendmentTitle",
+            "displayName": "AmendmentType",
+            "rid": "ri.AmendmentEvent.amendmentType",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.AmendmentEvent.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1081,36 +1220,60 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isRatified": {
+          "newProvisionId": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "IsRatified",
-            "rid": "ri.AmendmentEvent.isRatified",
+            "displayName": "NewProvisionId",
+            "rid": "ri.AmendmentEvent.newProvisionId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "newContentHash": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "NewContentHash",
-            "rid": "ri.AmendmentEvent.newContentHash",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.AmendmentEvent.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "priorContentHash": {
+          "priorProvisionId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "PriorContentHash",
-            "rid": "ri.AmendmentEvent.priorContentHash",
+            "displayName": "PriorProvisionId",
+            "rid": "ri.AmendmentEvent.priorProvisionId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "promulgatedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "PromulgatedAt",
+            "rid": "ri.AmendmentEvent.promulgatedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.AmendmentEvent.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1151,7 +1314,7 @@
     "ArticleProvision": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1164,17 +1327,8 @@
           "cardinality": "ONE",
           "displayName": "parentStatute",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.StatuteRecord.contains-article-provision.ArticleProvision",
+          "linkTypeRid": "ri.StatuteRecord.statute-contains-provision.ArticleProvision",
           "objectTypeApiName": "StatuteRecord",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "amendingEvent",
-          "cardinality": "ONE",
-          "displayName": "amendingEvent",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.AmendmentEvent.amends-article-provision.ArticleProvision",
-          "objectTypeApiName": "AmendmentEvent",
           "status": "ACTIVE"
         },
         {
@@ -1187,6 +1341,15 @@
           "status": "ACTIVE"
         },
         {
+          "apiName": "amendingEvent",
+          "cardinality": "ONE",
+          "displayName": "amendingEvent",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.AmendmentEvent.amendment-amends-provision.ArticleProvision",
+          "objectTypeApiName": "AmendmentEvent",
+          "status": "ACTIVE"
+        },
+        {
           "apiName": "sourceIngestRun",
           "cardinality": "ONE",
           "displayName": "sourceIngestRun",
@@ -1194,13 +1357,22 @@
           "linkTypeRid": "ri.CorpusIngestRun.ingest-run-produced-provision.ArticleProvision",
           "objectTypeApiName": "CorpusIngestRun",
           "status": "ACTIVE"
+        },
+        {
+          "apiName": "discrepancyRecord",
+          "cardinality": "ONE",
+          "displayName": "discrepancyRecord",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.SurfaceDiscrepancy.discrepancy-affects-provision.ArticleProvision",
+          "objectTypeApiName": "SurfaceDiscrepancy",
+          "status": "ACTIVE"
         }
       ],
       "objectType": {
         "aliases": [],
         "apiName": "ArticleProvision",
         "datasources": [],
-        "description": "The atomic unit of legal text — a single article, paragraph, or clause within a statute or treaty.",
+        "description": "Individual article or provision within a statute or treaty; the atomic citation unit of the houbun corpus.",
         "displayName": "Article Provision",
         "icon": {
           "color": "#2D72D2",
@@ -1210,6 +1382,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "amendmentCount": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "AmendmentCount",
+            "rid": "ri.ArticleProvision.amendmentCount",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "articleNumber": {
             "dataType": {
               "type": "string"
@@ -1222,12 +1406,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "contentHash": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ContentHash",
-            "rid": "ri.ArticleProvision.contentHash",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.ArticleProvision.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1282,18 +1466,6 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "fullText": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "FullText",
-            "rid": "ri.ArticleProvision.fullText",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "governanceStatus": {
             "dataType": {
               "type": "string"
@@ -1318,12 +1490,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "lastModified": {
+          "lastAmendedAt": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "LastModified",
-            "rid": "ri.ArticleProvision.lastModified",
+            "displayName": "LastAmendedAt",
+            "rid": "ri.ArticleProvision.lastAmendedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.ArticleProvision.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "provisionText": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ProvisionText",
+            "rid": "ri.ArticleProvision.provisionText",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.ArticleProvision.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1354,12 +1562,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "versionOrdinal": {
+          "versionDigest": {
             "dataType": {
-              "type": "integer"
+              "type": "string"
             },
-            "displayName": "VersionOrdinal",
-            "rid": "ri.ArticleProvision.versionOrdinal",
+            "displayName": "VersionDigest",
+            "rid": "ri.ArticleProvision.versionDigest",
             "status": {
               "type": "active"
             },
@@ -1376,7 +1584,7 @@
     "CorpusIngestRun": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1385,9 +1593,9 @@
       },
       "linkTypes": [
         {
-          "apiName": "producedProvisions",
+          "apiName": "ingestedProvisions",
           "cardinality": "MANY",
-          "displayName": "producedProvisions",
+          "displayName": "ingestedProvisions",
           "linkTypeRid": "ri.CorpusIngestRun.ingest-run-produced-provision.ArticleProvision",
           "objectTypeApiName": "ArticleProvision",
           "status": "ACTIVE"
@@ -1397,7 +1605,7 @@
         "aliases": [],
         "apiName": "CorpusIngestRun",
         "datasources": [],
-        "description": "Record of a single ingestion pipeline execution that populates or updates article provisions from source corpora.",
+        "description": "Record of a single corpus ingestion execution, tracking source, validation digest, and execution mode.",
         "displayName": "Corpus Ingest Run",
         "icon": {
           "color": "#2D72D2",
@@ -1407,6 +1615,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.CorpusIngestRun.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "completedAt": {
             "dataType": {
               "type": "timestamp"
@@ -1479,36 +1699,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isSuccessful": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "IsSuccessful",
-            "rid": "ri.CorpusIngestRun.isSuccessful",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "provisionsProcessed": {
-            "dataType": {
-              "type": "integer"
-            },
-            "displayName": "ProvisionsProcessed",
-            "rid": "ri.CorpusIngestRun.provisionsProcessed",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "sourceCorpusUri": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SourceCorpusUri",
-            "rid": "ri.CorpusIngestRun.sourceCorpusUri",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.CorpusIngestRun.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "provisionsIngested": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "ProvisionsIngested",
+            "rid": "ri.CorpusIngestRun.provisionsIngested",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.CorpusIngestRun.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "sourceUri": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "SourceUri",
+            "rid": "ri.CorpusIngestRun.sourceUri",
             "status": {
               "type": "active"
             },
@@ -1561,7 +1793,7 @@
     "StatuteRecord": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1570,19 +1802,29 @@
       },
       "linkTypes": [
         {
-          "apiName": "articleProvisions",
+          "apiName": "provisions",
           "cardinality": "MANY",
-          "displayName": "articleProvisions",
-          "linkTypeRid": "ri.StatuteRecord.contains-article-provision.ArticleProvision",
+          "displayName": "provisions",
+          "linkTypeRid": "ri.StatuteRecord.statute-contains-provision.ArticleProvision",
           "objectTypeApiName": "ArticleProvision",
           "status": "ACTIVE"
         },
         {
-          "apiName": "surfaceDiscrepancies",
-          "cardinality": "MANY",
-          "displayName": "surfaceDiscrepancies",
-          "linkTypeRid": "ri.StatuteRecord.flags-surface-discrepancy.SurfaceDiscrepancy",
-          "objectTypeApiName": "SurfaceDiscrepancy",
+          "apiName": "repositoryAnchor",
+          "cardinality": "ONE",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.houbun-article-corpus-to-repository-anchor.StatuteRecord",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.houbun-article-corpus-to-canonical-parent.StatuteRecord",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -1590,7 +1832,7 @@
         "aliases": [],
         "apiName": "StatuteRecord",
         "datasources": [],
-        "description": "Aggregate record representing a statute or regulation as a whole, containing one or more article provisions.",
+        "description": "Aggregate record representing a full statute or regulation, containing one or more article provisions.",
         "displayName": "Statute Record",
         "icon": {
           "color": "#2D72D2",
@@ -1600,6 +1842,30 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "articleCount": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "ArticleCount",
+            "rid": "ri.StatuteRecord.articleCount",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.StatuteRecord.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1636,12 +1902,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "enactedDate": {
+          "enactmentDate": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "EnactedDate",
-            "rid": "ri.StatuteRecord.enactedDate",
+            "displayName": "EnactmentDate",
+            "rid": "ri.StatuteRecord.enactmentDate",
             "status": {
               "type": "active"
             },
@@ -1684,24 +1950,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isInForce": {
+          "isCurrentVersion": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsInForce",
-            "rid": "ri.StatuteRecord.isInForce",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "isicRev5Code": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "IsicRev5Code",
-            "rid": "ri.StatuteRecord.isicRev5Code",
+            "displayName": "IsCurrentVersion",
+            "rid": "ri.StatuteRecord.isCurrentVersion",
             "status": {
               "type": "active"
             },
@@ -1726,6 +1980,30 @@
             },
             "displayName": "OfficialTitle",
             "rid": "ri.StatuteRecord.officialTitle",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.StatuteRecord.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.StatuteRecord.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1766,7 +2044,7 @@
     "SurfaceDiscrepancy": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1775,12 +2053,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "flaggedStatute",
-          "cardinality": "ONE",
-          "displayName": "flaggedStatute",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.StatuteRecord.flags-surface-discrepancy.SurfaceDiscrepancy",
-          "objectTypeApiName": "StatuteRecord",
+          "apiName": "affectedProvisions",
+          "cardinality": "MANY",
+          "displayName": "affectedProvisions",
+          "linkTypeRid": "ri.SurfaceDiscrepancy.discrepancy-affects-provision.ArticleProvision",
+          "objectTypeApiName": "ArticleProvision",
           "status": "ACTIVE"
         }
       ],
@@ -1788,7 +2065,7 @@
         "aliases": [],
         "apiName": "SurfaceDiscrepancy",
         "datasources": [],
-        "description": "Recorded inconsistency between the repository's self-descriptions (AGENTS.md, kotodama.jsonld, PROJECT.jsonld, etc.) as tracked by ADR-0001.",
+        "description": "Flagged discrepancy between textual surfaces of a provision across different sources or versions, per ADR-0001.",
         "displayName": "Surface Discrepancy",
         "icon": {
           "color": "#2D72D2",
@@ -1798,36 +2075,24 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.SurfaceDiscrepancy.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
             },
             "displayName": "CreatedAt",
             "rid": "ri.SurfaceDiscrepancy.createdAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "description": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "Description",
-            "rid": "ri.SurfaceDiscrepancy.description",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "detectedAt": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "DetectedAt",
-            "rid": "ri.SurfaceDiscrepancy.detectedAt",
             "status": {
               "type": "active"
             },
@@ -1882,6 +2147,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "flaggedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "FlaggedAt",
+            "rid": "ri.SurfaceDiscrepancy.flaggedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "governanceStatus": {
             "dataType": {
               "type": "string"
@@ -1894,24 +2171,72 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isResolved": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "IsResolved",
-            "rid": "ri.SurfaceDiscrepancy.isResolved",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.SurfaceDiscrepancy.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "sourceFile": {
+          "provisionId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SourceFile",
-            "rid": "ri.SurfaceDiscrepancy.sourceFile",
+            "displayName": "ProvisionId",
+            "rid": "ri.SurfaceDiscrepancy.provisionId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.SurfaceDiscrepancy.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "severity": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "Severity",
+            "rid": "ri.SurfaceDiscrepancy.severity",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "sourceAuri": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "SourceAuri",
+            "rid": "ri.SurfaceDiscrepancy.sourceAuri",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "sourceBuri": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "SourceBuri",
+            "rid": "ri.SurfaceDiscrepancy.sourceBuri",
             "status": {
               "type": "active"
             },
@@ -1952,7 +2277,7 @@
     "TreatyRecord": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1961,9 +2286,9 @@
       },
       "linkTypes": [
         {
-          "apiName": "treatyProvisions",
+          "apiName": "provisions",
           "cardinality": "MANY",
-          "displayName": "treatyProvisions",
+          "displayName": "provisions",
           "linkTypeRid": "ri.TreatyRecord.treaty-contains-provision.ArticleProvision",
           "objectTypeApiName": "ArticleProvision",
           "status": "ACTIVE"
@@ -1973,7 +2298,7 @@
         "aliases": [],
         "apiName": "TreatyRecord",
         "datasources": [],
-        "description": "Aggregate record for an international treaty or convention, containing article-level provisions.",
+        "description": "Aggregate record representing an international treaty or convention, containing article-level provisions.",
         "displayName": "Treaty Record",
         "icon": {
           "color": "#2D72D2",
@@ -1983,6 +2308,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.TreatyRecord.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -2067,12 +2404,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isOpenForSignature": {
+          "isInForce": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsOpenForSignature",
-            "rid": "ri.TreatyRecord.isOpenForSignature",
+            "displayName": "IsInForce",
+            "rid": "ri.TreatyRecord.isInForce",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.TreatyRecord.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.TreatyRecord.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -2091,12 +2452,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "treatyName": {
+          "treatyNumber": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "TreatyName",
-            "rid": "ri.TreatyRecord.treatyName",
+            "displayName": "TreatyNumber",
+            "rid": "ri.TreatyRecord.treatyNumber",
             "status": {
               "type": "active"
             },
@@ -2133,54 +2494,176 @@
         "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "houbunArticleCorpusGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "houbunArticleCorpusGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.houbun-article-corpus-to-repository-anchor.StatuteRecord",
+          "objectTypeApiName": "StatuteRecord",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "houbunArticleCorpusDomainItems",
+          "cardinality": "MANY",
+          "displayName": "houbunArticleCorpusDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.houbun-article-corpus-to-canonical-parent.StatuteRecord",
+          "objectTypeApiName": "StatuteRecord",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
+      },
+      "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiHoubun",
-    "description": "Ontology for a global corpus of statutes, regulations and treaties addressed at the level of the individual article, with amendment lineage and content-addressed identity.",
+    "description": "Article-level ontology for statutes, regulations, and treaties where citations resolve to individual provisions, amendments mint new identities, and surface discrepancies are tracked across ingested c",
     "displayName": "Houbun Article-Level Legal Corpus",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-houbun-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },

@@ -2,9 +2,10 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { StatuteRecord } from './StatuteRecord.js';
-import type { AmendmentEvent } from './AmendmentEvent.js';
 import type { TreatyRecord } from './TreatyRecord.js';
+import type { AmendmentEvent } from './AmendmentEvent.js';
 import type { CorpusIngestRun } from './CorpusIngestRun.js';
+import type { SurfaceDiscrepancy } from './SurfaceDiscrepancy.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -20,22 +21,26 @@ import type {
 
 export namespace ArticleProvision {
   export type PropertyKeys =
+    | 'amendmentCount'
     | 'articleNumber'
-    | 'contentHash'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
-    | 'fullText'
     | 'governanceStatus'
     | 'isSuperseded'
-    | 'lastModified'
+    | 'lastAmendedAt'
+    | 'ontologyVerificationState'
+    | 'provisionText'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest'
-    | 'versionOrdinal';
+    | 'versionDigest';
 
   export interface Links {
     readonly amendingEvent: $SingleLinkAccessor<AmendmentEvent>;
+    readonly discrepancyRecord: $SingleLinkAccessor<SurfaceDiscrepancy>;
     readonly parentStatute: $SingleLinkAccessor<StatuteRecord>;
     readonly parentTreaty: $SingleLinkAccessor<TreatyRecord>;
     readonly sourceIngestRun: $SingleLinkAccessor<CorpusIngestRun>;
@@ -45,15 +50,21 @@ export namespace ArticleProvision {
     /**
      *   property status: active
      *
+     *   display name: 'AmendmentCount'
+     */
+    readonly amendmentCount: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'ArticleNumber'
      */
     readonly articleNumber: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ContentHash'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly contentHash: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -81,12 +92,6 @@ export namespace ArticleProvision {
     /**
      *   property status: active
      *
-     *   display name: 'FullText'
-     */
-    readonly fullText: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
@@ -99,9 +104,27 @@ export namespace ArticleProvision {
     /**
      *   property status: active
      *
-     *   display name: 'LastModified'
+     *   display name: 'LastAmendedAt'
      */
-    readonly lastModified: $PropType['timestamp'] | undefined;
+    readonly lastAmendedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ProvisionText'
+     */
+    readonly provisionText: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -117,9 +140,9 @@ export namespace ArticleProvision {
     /**
      *   property status: active
      *
-     *   display name: 'VersionOrdinal'
+     *   display name: 'VersionDigest'
      */
-    readonly versionOrdinal: $PropType['integer'] | undefined;
+    readonly versionDigest: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -150,7 +173,7 @@ export interface ArticleProvision extends $ObjectTypeDefinition {
     strictProps: ArticleProvision.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ArticleProvision';
-    description: 'The atomic unit of legal text — a single article, paragraph, or clause within a statute or treaty.';
+    description: 'Individual article or provision within a statute or treaty; the atomic citation unit of the houbun corpus.';
     displayName: 'Article Provision';
     icon: {
       type: 'blueprint';
@@ -159,13 +182,14 @@ export interface ArticleProvision extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       amendingEvent: $ObjectMetadata.Link<AmendmentEvent, false>;
+      discrepancyRecord: $ObjectMetadata.Link<SurfaceDiscrepancy, false>;
       parentStatute: $ObjectMetadata.Link<StatuteRecord, false>;
       parentTreaty: $ObjectMetadata.Link<TreatyRecord, false>;
       sourceIngestRun: $ObjectMetadata.Link<CorpusIngestRun, false>;
@@ -177,15 +201,21 @@ export interface ArticleProvision extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'AmendmentCount'
+       */
+      amendmentCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ArticleNumber'
        */
       articleNumber: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ContentHash'
+       *   display name: 'CanonicalTargetId'
        */
-      contentHash: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -213,12 +243,6 @@ export interface ArticleProvision extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'FullText'
-       */
-      fullText: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
@@ -231,9 +255,27 @@ export interface ArticleProvision extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'LastModified'
+       *   display name: 'LastAmendedAt'
        */
-      lastModified: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      lastAmendedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ProvisionText'
+       */
+      provisionText: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -249,9 +291,9 @@ export interface ArticleProvision extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'VersionOrdinal'
+       *   display name: 'VersionDigest'
        */
-      versionOrdinal: $PropertyDef<'integer', 'nullable', 'single'>;
+      versionDigest: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.ArticleProvision';
     status: 'ACTIVE';

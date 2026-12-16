@@ -17,10 +17,16 @@ export namespace recordAmendmentEvent {
       nullable: false;
       type: 'timestamp';
     };
-    amendmentTitle: {
-      displayName: 'AmendmentTitle';
+    amendmentType: {
+      displayName: 'AmendmentType';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     createdAt: {
@@ -53,22 +59,34 @@ export namespace recordAmendmentEvent {
       nullable: false;
       type: 'string';
     };
-    isRatified: {
-      displayName: 'IsRatified';
-      multiplicity: false;
-      nullable: true;
-      type: 'boolean';
-    };
-    newContentHash: {
-      displayName: 'NewContentHash';
+    newProvisionId: {
+      displayName: 'NewProvisionId';
       multiplicity: false;
       nullable: true;
       type: 'string';
     };
-    priorContentHash: {
-      displayName: 'PriorContentHash';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    priorProvisionId: {
+      displayName: 'PriorProvisionId';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    promulgatedAt: {
+      displayName: 'PromulgatedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -86,12 +104,14 @@ export namespace recordAmendmentEvent {
   };
 
   /**
-   * Log an amendment event linking a prior and new content hash, marking the prior provision as superseded.
+   * Record an amendment event carrying lineage between prior and new provision identities.
    */
   export interface Params {
     readonly amendmentDate: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly amendmentTitle: ActionParam.PrimitiveType<'string'>;
+    readonly amendmentType: ActionParam.PrimitiveType<'string'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -103,11 +123,15 @@ export namespace recordAmendmentEvent {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isRatified?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly newProvisionId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly newContentHash?: ActionParam.PrimitiveType<'string'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly priorContentHash: ActionParam.PrimitiveType<'string'>;
+    readonly priorProvisionId: ActionParam.PrimitiveType<'string'>;
+
+    readonly promulgatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace recordAmendmentEvent {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Log an amendment event linking a prior and new content hash, marking the prior provision as superseded.
+     * Record an amendment event carrying lineage between prior and new provision identities.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: recordAmendmentEvent.Params,
@@ -132,29 +156,32 @@ export namespace recordAmendmentEvent {
 }
 
 /**
- * Log an amendment event linking a prior and new content hash, marking the prior provision as superseded.
+ * Record an amendment event carrying lineage between prior and new provision identities.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
  * @param {ActionParam.PrimitiveType<"timestamp">} amendmentDate
- * @param {ActionParam.PrimitiveType<"string">} amendmentTitle
+ * @param {ActionParam.PrimitiveType<"string">} amendmentType
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isRatified]
- * @param {ActionParam.PrimitiveType<"string">} [newContentHash]
- * @param {ActionParam.PrimitiveType<"string">} priorContentHash
+ * @param {ActionParam.PrimitiveType<"string">} [newProvisionId]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} priorProvisionId
+ * @param {ActionParam.PrimitiveType<"timestamp">} [promulgatedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface recordAmendmentEvent extends ActionDefinition<recordAmendmentEvent.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'recordAmendmentEvent';
-    description: 'Log an amendment event linking a prior and new content hash, marking the prior provision as superseded.';
+    description: 'Record an amendment event carrying lineage between prior and new provision identities.';
     displayName: 'Record Amendment Event';
     modifiedEntities: {
       AmendmentEvent: {

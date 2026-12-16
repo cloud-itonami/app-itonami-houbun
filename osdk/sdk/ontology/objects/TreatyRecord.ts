@@ -17,6 +17,7 @@ import type {
 
 export namespace TreatyRecord {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'depositaryAuthority'
     | 'egressPermitted'
@@ -24,17 +25,25 @@ export namespace TreatyRecord {
     | 'entryIntoForceDate'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isOpenForSignature'
+    | 'isInForce'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'signatoryCount'
-    | 'treatyName'
+    | 'treatyNumber'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly treatyProvisions: ArticleProvision.ObjectSet;
+    readonly provisions: ArticleProvision.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -80,9 +89,21 @@ export namespace TreatyRecord {
     /**
      *   property status: active
      *
-     *   display name: 'IsOpenForSignature'
+     *   display name: 'IsInForce'
      */
-    readonly isOpenForSignature: $PropType['boolean'] | undefined;
+    readonly isInForce: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -92,9 +113,9 @@ export namespace TreatyRecord {
     /**
      *   property status: active
      *
-     *   display name: 'TreatyName'
+     *   display name: 'TreatyNumber'
      */
-    readonly treatyName: $PropType['string'] | undefined;
+    readonly treatyNumber: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +158,7 @@ export interface TreatyRecord extends $ObjectTypeDefinition {
     strictProps: TreatyRecord.StrictProps;
     requiredProps: 'entityId';
     apiName: 'TreatyRecord';
-    description: 'Aggregate record for an international treaty or convention, containing article-level provisions.';
+    description: 'Aggregate record representing an international treaty or convention, containing article-level provisions.';
     displayName: 'Treaty Record';
     icon: {
       type: 'blueprint';
@@ -146,18 +167,24 @@ export interface TreatyRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      treatyProvisions: $ObjectMetadata.Link<ArticleProvision, true>;
+      provisions: $ObjectMetadata.Link<ArticleProvision, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -203,9 +230,21 @@ export interface TreatyRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsOpenForSignature'
+       *   display name: 'IsInForce'
        */
-      isOpenForSignature: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isInForce: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -215,9 +254,9 @@ export interface TreatyRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'TreatyName'
+       *   display name: 'TreatyNumber'
        */
-      treatyName: $PropertyDef<'string', 'nullable', 'single'>;
+      treatyNumber: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

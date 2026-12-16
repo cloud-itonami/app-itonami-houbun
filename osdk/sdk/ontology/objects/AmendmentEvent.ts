@@ -18,15 +18,18 @@ import type {
 export namespace AmendmentEvent {
   export type PropertyKeys =
     | 'amendmentDate'
-    | 'amendmentTitle'
+    | 'amendmentType'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isRatified'
-    | 'newContentHash'
-    | 'priorContentHash'
+    | 'newProvisionId'
+    | 'ontologyVerificationState'
+    | 'priorProvisionId'
+    | 'promulgatedAt'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
@@ -44,9 +47,15 @@ export namespace AmendmentEvent {
     /**
      *   property status: active
      *
-     *   display name: 'AmendmentTitle'
+     *   display name: 'AmendmentType'
      */
-    readonly amendmentTitle: $PropType['string'] | undefined;
+    readonly amendmentType: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -80,21 +89,33 @@ export namespace AmendmentEvent {
     /**
      *   property status: active
      *
-     *   display name: 'IsRatified'
+     *   display name: 'NewProvisionId'
      */
-    readonly isRatified: $PropType['boolean'] | undefined;
+    readonly newProvisionId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'NewContentHash'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly newContentHash: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PriorContentHash'
+     *   display name: 'PriorProvisionId'
      */
-    readonly priorContentHash: $PropType['string'] | undefined;
+    readonly priorProvisionId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'PromulgatedAt'
+     */
+    readonly promulgatedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +158,7 @@ export interface AmendmentEvent extends $ObjectTypeDefinition {
     strictProps: AmendmentEvent.StrictProps;
     requiredProps: 'entityId';
     apiName: 'AmendmentEvent';
-    description: 'Record of a legislative amendment that mints a new article identity while keeping the prior version resolvable.';
+    description: 'Recorded amendment event carrying lineage between article provision versions; each event mints a new provision identity.';
     displayName: 'Amendment Event';
     icon: {
       type: 'blueprint';
@@ -146,10 +167,10 @@ export interface AmendmentEvent extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       amendedProvisions: $ObjectMetadata.Link<ArticleProvision, true>;
@@ -167,9 +188,15 @@ export interface AmendmentEvent extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'AmendmentTitle'
+       *   display name: 'AmendmentType'
        */
-      amendmentTitle: $PropertyDef<'string', 'nullable', 'single'>;
+      amendmentType: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -203,21 +230,33 @@ export interface AmendmentEvent extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsRatified'
+       *   display name: 'NewProvisionId'
        */
-      isRatified: $PropertyDef<'boolean', 'nullable', 'single'>;
+      newProvisionId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'NewContentHash'
+       *   display name: 'OntologyVerificationState'
        */
-      newContentHash: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PriorContentHash'
+       *   display name: 'PriorProvisionId'
        */
-      priorContentHash: $PropertyDef<'string', 'nullable', 'single'>;
+      priorProvisionId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'PromulgatedAt'
+       */
+      promulgatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
