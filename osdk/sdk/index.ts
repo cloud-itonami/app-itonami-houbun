@@ -14,6 +14,8 @@ export {
   AmendmentEvent,
   ArticleProvision,
   CorpusIngestRun,
+  RepositoryAnchor,
+  SekaiShushuDomain,
   StatuteRecord,
   SurfaceDiscrepancy,
   TreatyRecord,

@@ -1,0 +1,48 @@
+; Markdown Documentation OaC Manifest for cloud-itonami/app-itonami-houbun
+; Metadata + SHA-256 index only (full-text-held: false, ADR-0093 safe).
+
+(ontology cloud.itonami.houbunarticlecorpus.docs
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:authority "cloud-itonami/app-itonami-houbun")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba"])
+  (:md-count 6)
+  (:full-text-held false)
+
+  (instance :gov/DocumentationArtifact :md/doc-1
+    (:md/path "AGENTS.md")
+    (:md/role :doc)
+    (:md/bytes 4294)
+    (:md/sha256 "a73614c21a2ac79240d11b94a2812faf490e4661d674d65114288b2f8f33ea19"))
+
+  (instance :gov/DocumentationArtifact :md/doc-2
+    (:md/path "README.md")
+    (:md/role :readme)
+    (:md/bytes 4516)
+    (:md/sha256 "35e73578c7d18f589b24bd29f707c86d27a958f4c16290505f9303674e8f7341"))
+
+  (instance :gov/DocumentationArtifact :md/doc-3
+    (:md/path "docs/adr/0001-houbun-surface-discrepancies.md")
+    (:md/role :adr)
+    (:md/bytes 7866)
+    (:md/sha256 "f747246a7267d599543435e35a27251d7409eee1d7ddd4d26a08553192896e55"))
+
+  (instance :gov/DocumentationArtifact :md/doc-4
+    (:md/path "docs/operator-quickstart.md")
+    (:md/role :doc)
+    (:md/bytes 7169)
+    (:md/sha256 "b0881e93636edcfad32746ad9b8479c106775b84d54740d9632b20e1c986c7ac"))
+
+  (instance :gov/DocumentationArtifact :md/doc-5
+    (:md/path "kotoba/README.md")
+    (:md/role :readme)
+    (:md/bytes 4384)
+    (:md/sha256 "b563a9e25c3b19cd5d3d0057bdc66273ed8ca148efb197adc986565f7c6ef488"))
+
+  (instance :gov/DocumentationArtifact :md/doc-6
+    (:md/path "xrpc-adapter/README.md")
+    (:md/role :readme)
+    (:md/bytes 983)
+    (:md/sha256 "c6eed5cf5fb76db4da3d831c3f2769f3240e38130717148023a016a2b994c1e5"))
+
+)

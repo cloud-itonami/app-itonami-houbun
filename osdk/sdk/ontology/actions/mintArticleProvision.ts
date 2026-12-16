@@ -11,16 +11,22 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace mintArticleProvision {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    amendmentCount: {
+      displayName: 'AmendmentCount';
+      multiplicity: false;
+      nullable: true;
+      type: 'integer';
+    };
     articleNumber: {
       displayName: 'ArticleNumber';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    contentHash: {
-      displayName: 'ContentHash';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     createdAt: {
@@ -47,12 +53,6 @@ export namespace mintArticleProvision {
       nullable: false;
       type: 'string';
     };
-    fullText: {
-      displayName: 'FullText';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
     governanceStatus: {
       displayName: 'GovernanceStatus';
       multiplicity: false;
@@ -65,11 +65,29 @@ export namespace mintArticleProvision {
       nullable: true;
       type: 'boolean';
     };
-    lastModified: {
-      displayName: 'LastModified';
+    lastAmendedAt: {
+      displayName: 'LastAmendedAt';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    provisionText: {
+      displayName: 'ProvisionText';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -83,21 +101,23 @@ export namespace mintArticleProvision {
       nullable: false;
       type: 'string';
     };
-    versionOrdinal: {
-      displayName: 'VersionOrdinal';
+    versionDigest: {
+      displayName: 'VersionDigest';
       multiplicity: false;
-      nullable: true;
-      type: 'integer';
+      nullable: false;
+      type: 'string';
     };
   };
 
   /**
-   * Create a new article provision record with content-addressed identity, incrementing the version ordinal from the prior provision.
+   * Mint a new article provision identity from an amendment event, computing versionDigest and linking to parent statute or treaty.
    */
   export interface Params {
+    readonly amendmentCount?: ActionParam.PrimitiveType<'integer'> | null;
+
     readonly articleNumber: ActionParam.PrimitiveType<'string'>;
 
-    readonly contentHash: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -107,25 +127,29 @@ export namespace mintArticleProvision {
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly fullText: ActionParam.PrimitiveType<'string'>;
-
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
     readonly isSuperseded?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly lastModified?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly lastAmendedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly provisionText: ActionParam.PrimitiveType<'string'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
 
-    readonly versionOrdinal?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly versionDigest: ActionParam.PrimitiveType<'string'>;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Create a new article provision record with content-addressed identity, incrementing the version ordinal from the prior provision.
+     * Mint a new article provision identity from an amendment event, computing versionDigest and linking to parent statute or treaty.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: mintArticleProvision.Params,
@@ -140,30 +164,33 @@ export namespace mintArticleProvision {
 }
 
 /**
- * Create a new article provision record with content-addressed identity, incrementing the version ordinal from the prior provision.
+ * Mint a new article provision identity from an amendment event, computing versionDigest and linking to parent statute or treaty.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"integer">} [amendmentCount]
  * @param {ActionParam.PrimitiveType<"string">} articleNumber
- * @param {ActionParam.PrimitiveType<"string">} contentHash
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"string">} fullText
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"boolean">} [isSuperseded]
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastModified]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [lastAmendedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} provisionText
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
- * @param {ActionParam.PrimitiveType<"integer">} [versionOrdinal]
+ * @param {ActionParam.PrimitiveType<"string">} versionDigest
  */
 export interface mintArticleProvision extends ActionDefinition<mintArticleProvision.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'mintArticleProvision';
-    description: 'Create a new article provision record with content-addressed identity, incrementing the version ordinal from the prior provision.';
+    description: 'Mint a new article provision identity from an amendment event, computing versionDigest and linking to parent statute or treaty.';
     displayName: 'Mint Article Provision';
     modifiedEntities: {
       ArticleProvision: {

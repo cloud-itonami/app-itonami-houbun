@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-houbun under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,7 +128,7 @@ export const objStatuteRecord = defineObject({
   apiName: "StatuteRecord",
   displayName: "Statute Record",
   pluralDisplayName: "Statute Records",
-  description: "Aggregate record representing a statute or regulation as a whole, containing one or more article provisions.",
+  description: "Aggregate record representing a full statute or regulation, containing one or more article provisions.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
@@ -92,63 +136,17 @@ export const objStatuteRecord = defineObject({
     entityId: str(),
     jurisdictionCode: str(),
     officialTitle: str(),
-    enactedDate: ts(),
+    enactmentDate: ts(),
     effectiveDate: ts(),
-    isInForce: bool(),
-    isicRev5Code: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objArticleProvision = defineObject({
-  apiName: "ArticleProvision",
-  displayName: "Article Provision",
-  pluralDisplayName: "Article Provisions",
-  description: "The atomic unit of legal text — a single article, paragraph, or clause within a statute or treaty.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    articleNumber: str(),
-    fullText: str(),
-    contentHash: str(),
-    versionOrdinal: int(),
-    lastModified: ts(),
-    isSuperseded: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objAmendmentEvent = defineObject({
-  apiName: "AmendmentEvent",
-  displayName: "Amendment Event",
-  pluralDisplayName: "Amendment Events",
-  description: "Record of a legislative amendment that mints a new article identity while keeping the prior version resolvable.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    amendmentDate: ts(),
-    amendmentTitle: str(),
-    priorContentHash: str(),
-    newContentHash: str(),
-    isRatified: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    isCurrentVersion: bool(),
+    articleCount: int(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -158,21 +156,79 @@ export const objTreatyRecord = defineObject({
   apiName: "TreatyRecord",
   displayName: "Treaty Record",
   pluralDisplayName: "Treaty Records",
-  description: "Aggregate record for an international treaty or convention, containing article-level provisions.",
+  description: "Aggregate record representing an international treaty or convention, containing article-level provisions.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    treatyName: str(),
+    treatyNumber: str(),
     signatoryCount: int(),
     entryIntoForceDate: ts(),
+    isInForce: bool(),
     depositaryAuthority: str(),
-    isOpenForSignature: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objArticleProvision = defineObject({
+  apiName: "ArticleProvision",
+  displayName: "Article Provision",
+  pluralDisplayName: "Article Provisions",
+  description: "Individual article or provision within a statute or treaty; the atomic citation unit of the houbun corpus.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    articleNumber: str(),
+    provisionText: str(),
+    versionDigest: str(),
+    amendmentCount: int(),
+    lastAmendedAt: ts(),
+    isSuperseded: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objAmendmentEvent = defineObject({
+  apiName: "AmendmentEvent",
+  displayName: "Amendment Event",
+  pluralDisplayName: "Amendment Events",
+  description: "Recorded amendment event carrying lineage between article provision versions; each event mints a new provision identity.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    amendmentDate: ts(),
+    amendmentType: str(),
+    priorProvisionId: str(),
+    newProvisionId: str(),
+    promulgatedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -182,21 +238,23 @@ export const objCorpusIngestRun = defineObject({
   apiName: "CorpusIngestRun",
   displayName: "Corpus Ingest Run",
   pluralDisplayName: "Corpus Ingest Runs",
-  description: "Record of a single ingestion pipeline execution that populates or updates article provisions from source corpora.",
+  description: "Record of a single corpus ingestion execution, tracking source, validation digest, and execution mode.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    sourceCorpusUri: str(),
+    sourceUri: str(),
     startedAt: ts(),
     completedAt: ts(),
-    provisionsProcessed: int(),
-    isSuccessful: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    provisionsIngested: int(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -206,34 +264,38 @@ export const objSurfaceDiscrepancy = defineObject({
   apiName: "SurfaceDiscrepancy",
   displayName: "Surface Discrepancy",
   pluralDisplayName: "Surface Discrepancys",
-  description: "Recorded inconsistency between the repository's self-descriptions (AGENTS.md, kotodama.jsonld, PROJECT.jsonld, etc.) as tracked by ADR-0001.",
+  description: "Flagged discrepancy between textual surfaces of a provision across different sources or versions, per ADR-0001.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    sourceFile: str(),
+    provisionId: str(),
+    sourceAuri: str(),
+    sourceBuri: str(),
     discrepancyType: str(),
-    description: str(),
-    detectedAt: ts(),
-    isResolved: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    severity: dbl(),
+    flaggedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkContainsArticleProvision = defineLink({
-  apiName: "containsArticleProvision",
+export const linkStatuteContainsProvision = defineLink({
+  apiName: "statuteContainsProvision",
   one: {
     object: objStatuteRecord,
     metadata: {
-      apiName: "articleProvisions",
-      displayName: "articleProvisions",
-      pluralDisplayName: "articleProvisions",
+      apiName: "provisions",
+      displayName: "provisions",
+      pluralDisplayName: "provisions",
       visibility: "NORMAL",
     },
   },
@@ -249,8 +311,31 @@ export const linkContainsArticleProvision = defineLink({
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkAmendsArticleProvision = defineLink({
-  apiName: "amendsArticleProvision",
+export const linkTreatyContainsProvision = defineLink({
+  apiName: "treatyContainsProvision",
+  one: {
+    object: objTreatyRecord,
+    metadata: {
+      apiName: "provisions",
+      displayName: "provisions",
+      pluralDisplayName: "provisions",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objArticleProvision,
+    metadata: {
+      apiName: "parentTreaty",
+      displayName: "parentTreaty",
+      pluralDisplayName: "parentTreaty",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkAmendmentAmendsProvision = defineLink({
+  apiName: "amendmentAmendsProvision",
   one: {
     object: objAmendmentEvent,
     metadata: {
@@ -272,37 +357,14 @@ export const linkAmendsArticleProvision = defineLink({
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkTreatyContainsProvision = defineLink({
-  apiName: "treatyContainsProvision",
-  one: {
-    object: objTreatyRecord,
-    metadata: {
-      apiName: "treatyProvisions",
-      displayName: "treatyProvisions",
-      pluralDisplayName: "treatyProvisions",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objArticleProvision,
-    metadata: {
-      apiName: "parentTreaty",
-      displayName: "parentTreaty",
-      pluralDisplayName: "parentTreaty",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
 export const linkIngestRunProducedProvision = defineLink({
   apiName: "ingestRunProducedProvision",
   one: {
     object: objCorpusIngestRun,
     metadata: {
-      apiName: "producedProvisions",
-      displayName: "producedProvisions",
-      pluralDisplayName: "producedProvisions",
+      apiName: "ingestedProvisions",
+      displayName: "ingestedProvisions",
+      pluralDisplayName: "ingestedProvisions",
       visibility: "NORMAL",
     },
   },
@@ -318,40 +380,105 @@ export const linkIngestRunProducedProvision = defineLink({
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkFlagsSurfaceDiscrepancy = defineLink({
-  apiName: "flagsSurfaceDiscrepancy",
+export const linkDiscrepancyAffectsProvision = defineLink({
+  apiName: "discrepancyAffectsProvision",
   one: {
-    object: objStatuteRecord,
+    object: objSurfaceDiscrepancy,
     metadata: {
-      apiName: "surfaceDiscrepancies",
-      displayName: "surfaceDiscrepancies",
-      pluralDisplayName: "surfaceDiscrepancies",
+      apiName: "affectedProvisions",
+      displayName: "affectedProvisions",
+      pluralDisplayName: "affectedProvisions",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objSurfaceDiscrepancy,
+    object: objArticleProvision,
     metadata: {
-      apiName: "flaggedStatute",
-      displayName: "flaggedStatute",
-      pluralDisplayName: "flaggedStatute",
+      apiName: "discrepancyRecord",
+      displayName: "discrepancyRecord",
+      pluralDisplayName: "discrepancyRecord",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "houbunArticleCorpusToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "houbunArticleCorpusGovernedRecords",
+      displayName: "houbunArticleCorpusGovernedRecords",
+      pluralDisplayName: "houbunArticleCorpusGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objStatuteRecord,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "houbunArticleCorpusToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "houbunArticleCorpusDomainItems",
+      displayName: "houbunArticleCorpusDomainItems",
+      pluralDisplayName: "houbunArticleCorpusDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objStatuteRecord,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
+});
+
+export const actionPromulgateStatuteRecord = defineCreateObjectAction({
+  objectType: objStatuteRecord,
+  apiName: "promulgate-statute-record",
+  displayName: "Promulgate Statute Record",
+  description: "Create or update a statute record with validated metadata, setting isCurrentVersion and articleCount.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    jurisdictionCode: reqStr(),
+    officialTitle: reqStr(),
+    enactmentDate: reqTs(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
 export const actionMintArticleProvision = defineCreateObjectAction({
   objectType: objArticleProvision,
   apiName: "mint-article-provision",
   displayName: "Mint Article Provision",
-  description: "Create a new article provision record with content-addressed identity, incrementing the version ordinal from the prior provision.",
+  description: "Mint a new article provision identity from an amendment event, computing versionDigest and linking to parent statute or treaty.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     articleNumber: reqStr(),
-    fullText: reqStr(),
-    contentHash: reqStr(),
+    provisionText: reqStr(),
+    versionDigest: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -364,13 +491,13 @@ export const actionRecordAmendmentEvent = defineCreateObjectAction({
   objectType: objAmendmentEvent,
   apiName: "record-amendment-event",
   displayName: "Record Amendment Event",
-  description: "Log an amendment event linking a prior and new content hash, marking the prior provision as superseded.",
+  description: "Record an amendment event carrying lineage between prior and new provision identities.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     amendmentDate: reqTs(),
-    amendmentTitle: reqStr(),
-    priorContentHash: reqStr(),
+    amendmentType: reqStr(),
+    priorProvisionId: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -383,11 +510,11 @@ export const actionIngestCorpusSource = defineCreateObjectAction({
   objectType: objCorpusIngestRun,
   apiName: "ingest-corpus-source",
   displayName: "Ingest Corpus Source",
-  description: "Initiate a new corpus ingest run for a given source URI, tracking progress and success status.",
+  description: "Initiate a corpus ingestion run with validation digest and execution mode, tracking source URI and egress posture.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    sourceCorpusUri: reqStr(),
+    sourceUri: reqStr(),
     startedAt: reqTs(),
     completedAt: reqTs(),
     egressPermitted: reqBool(),
@@ -402,32 +529,13 @@ export const actionFlagSurfaceDiscrepancy = defineCreateObjectAction({
   objectType: objSurfaceDiscrepancy,
   apiName: "flag-surface-discrepancy",
   displayName: "Flag Surface Discrepancy",
-  description: "Record a newly detected inconsistency between repository self-descriptions for triage and resolution.",
+  description: "Flag a textual discrepancy between two source surfaces of an article provision, per ADR-0001 surface discrepancy protocol.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    sourceFile: reqStr(),
-    discrepancyType: reqStr(),
-    description: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionPromulgateStatuteRecord = defineCreateObjectAction({
-  objectType: objStatuteRecord,
-  apiName: "promulgate-statute-record",
-  displayName: "Promulgate Statute Record",
-  description: "Create or update a statute aggregate record, setting effective date and in-force status.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    jurisdictionCode: reqStr(),
-    officialTitle: reqStr(),
-    enactedDate: reqTs(),
+    provisionId: reqStr(),
+    sourceAuri: reqStr(),
+    sourceBuri: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

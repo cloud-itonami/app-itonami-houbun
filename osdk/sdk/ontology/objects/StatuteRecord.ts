@@ -2,7 +2,8 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { ArticleProvision } from './ArticleProvision.js';
-import type { SurfaceDiscrepancy } from './SurfaceDiscrepancy.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,26 +19,42 @@ import type {
 
 export namespace StatuteRecord {
   export type PropertyKeys =
+    | 'articleCount'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'effectiveDate'
     | 'egressPermitted'
-    | 'enactedDate'
+    | 'enactmentDate'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isicRev5Code'
-    | 'isInForce'
+    | 'isCurrentVersion'
     | 'jurisdictionCode'
     | 'officialTitle'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly articleProvisions: ArticleProvision.ObjectSet;
-    readonly surfaceDiscrepancies: SurfaceDiscrepancy.ObjectSet;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly provisions: ArticleProvision.ObjectSet;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'ArticleCount'
+     */
+    readonly articleCount: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -59,9 +76,9 @@ export namespace StatuteRecord {
     /**
      *   property status: active
      *
-     *   display name: 'EnactedDate'
+     *   display name: 'EnactmentDate'
      */
-    readonly enactedDate: $PropType['timestamp'] | undefined;
+    readonly enactmentDate: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -83,15 +100,9 @@ export namespace StatuteRecord {
     /**
      *   property status: active
      *
-     *   display name: 'IsicRev5Code'
+     *   display name: 'IsCurrentVersion'
      */
-    readonly isicRev5Code: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'IsInForce'
-     */
-    readonly isInForce: $PropType['boolean'] | undefined;
+    readonly isCurrentVersion: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -104,6 +115,18 @@ export namespace StatuteRecord {
      *   display name: 'OfficialTitle'
      */
     readonly officialTitle: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -146,7 +169,7 @@ export interface StatuteRecord extends $ObjectTypeDefinition {
     strictProps: StatuteRecord.StrictProps;
     requiredProps: 'entityId';
     apiName: 'StatuteRecord';
-    description: 'Aggregate record representing a statute or regulation as a whole, containing one or more article provisions.';
+    description: 'Aggregate record representing a full statute or regulation, containing one or more article provisions.';
     displayName: 'Statute Record';
     icon: {
       type: 'blueprint';
@@ -155,19 +178,32 @@ export interface StatuteRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      articleProvisions: $ObjectMetadata.Link<ArticleProvision, true>;
-      surfaceDiscrepancies: $ObjectMetadata.Link<SurfaceDiscrepancy, true>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      provisions: $ObjectMetadata.Link<ArticleProvision, true>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'ArticleCount'
+       */
+      articleCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -189,9 +225,9 @@ export interface StatuteRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EnactedDate'
+       *   display name: 'EnactmentDate'
        */
-      enactedDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      enactmentDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -213,15 +249,9 @@ export interface StatuteRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsicRev5Code'
+       *   display name: 'IsCurrentVersion'
        */
-      isicRev5Code: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'IsInForce'
-       */
-      isInForce: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isCurrentVersion: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -234,6 +264,18 @@ export interface StatuteRecord extends $ObjectTypeDefinition {
        *   display name: 'OfficialTitle'
        */
       officialTitle: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

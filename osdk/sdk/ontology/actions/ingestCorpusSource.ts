@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace ingestCorpusSource {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     completedAt: {
       displayName: 'CompletedAt';
       multiplicity: false;
@@ -47,20 +53,26 @@ export namespace ingestCorpusSource {
       nullable: false;
       type: 'string';
     };
-    isSuccessful: {
-      displayName: 'IsSuccessful';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'string';
     };
-    provisionsProcessed: {
-      displayName: 'ProvisionsProcessed';
+    provisionsIngested: {
+      displayName: 'ProvisionsIngested';
       multiplicity: false;
       nullable: true;
       type: 'integer';
     };
-    sourceCorpusUri: {
-      displayName: 'SourceCorpusUri';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    sourceUri: {
+      displayName: 'SourceUri';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -86,9 +98,11 @@ export namespace ingestCorpusSource {
   };
 
   /**
-   * Initiate a new corpus ingest run for a given source URI, tracking progress and success status.
+   * Initiate a corpus ingestion run with validation digest and execution mode, tracking source URI and egress posture.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly completedAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
@@ -101,11 +115,13 @@ export namespace ingestCorpusSource {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isSuccessful?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly provisionsProcessed?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly provisionsIngested?: ActionParam.PrimitiveType<'integer'> | null;
 
-    readonly sourceCorpusUri: ActionParam.PrimitiveType<'string'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly sourceUri: ActionParam.PrimitiveType<'string'>;
 
     readonly startedAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -117,7 +133,7 @@ export namespace ingestCorpusSource {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Initiate a new corpus ingest run for a given source URI, tracking progress and success status.
+     * Initiate a corpus ingestion run with validation digest and execution mode, tracking source URI and egress posture.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: ingestCorpusSource.Params,
@@ -132,21 +148,23 @@ export namespace ingestCorpusSource {
 }
 
 /**
- * Initiate a new corpus ingest run for a given source URI, tracking progress and success status.
+ * Initiate a corpus ingestion run with validation digest and execution mode, tracking source URI and egress posture.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} completedAt
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isSuccessful]
- * @param {ActionParam.PrimitiveType<"integer">} [provisionsProcessed]
- * @param {ActionParam.PrimitiveType<"string">} sourceCorpusUri
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"integer">} [provisionsIngested]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} sourceUri
  * @param {ActionParam.PrimitiveType<"timestamp">} startedAt
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
@@ -154,7 +172,7 @@ export namespace ingestCorpusSource {
 export interface ingestCorpusSource extends ActionDefinition<ingestCorpusSource.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'ingestCorpusSource';
-    description: 'Initiate a new corpus ingest run for a given source URI, tracking progress and success status.';
+    description: 'Initiate a corpus ingestion run with validation digest and execution mode, tracking source URI and egress posture.';
     displayName: 'Ingest Corpus Source';
     modifiedEntities: {
       CorpusIngestRun: {

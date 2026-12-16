@@ -17,24 +17,32 @@ import type {
 
 export namespace CorpusIngestRun {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'completedAt'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isSuccessful'
-    | 'provisionsProcessed'
-    | 'sourceCorpusUri'
+    | 'ontologyVerificationState'
+    | 'provisionsIngested'
+    | 'repositoryAnchorId'
+    | 'sourceUri'
     | 'startedAt'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly producedProvisions: ArticleProvision.ObjectSet;
+    readonly ingestedProvisions: ArticleProvision.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -74,21 +82,27 @@ export namespace CorpusIngestRun {
     /**
      *   property status: active
      *
-     *   display name: 'IsSuccessful'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isSuccessful: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ProvisionsProcessed'
+     *   display name: 'ProvisionsIngested'
      */
-    readonly provisionsProcessed: $PropType['integer'] | undefined;
+    readonly provisionsIngested: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SourceCorpusUri'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly sourceCorpusUri: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SourceUri'
+     */
+    readonly sourceUri: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +151,7 @@ export interface CorpusIngestRun extends $ObjectTypeDefinition {
     strictProps: CorpusIngestRun.StrictProps;
     requiredProps: 'entityId';
     apiName: 'CorpusIngestRun';
-    description: 'Record of a single ingestion pipeline execution that populates or updates article provisions from source corpora.';
+    description: 'Record of a single corpus ingestion execution, tracking source, validation digest, and execution mode.';
     displayName: 'Corpus Ingest Run';
     icon: {
       type: 'blueprint';
@@ -146,18 +160,24 @@ export interface CorpusIngestRun extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      producedProvisions: $ObjectMetadata.Link<ArticleProvision, true>;
+      ingestedProvisions: $ObjectMetadata.Link<ArticleProvision, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -197,21 +217,27 @@ export interface CorpusIngestRun extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsSuccessful'
+       *   display name: 'OntologyVerificationState'
        */
-      isSuccessful: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ProvisionsProcessed'
+       *   display name: 'ProvisionsIngested'
        */
-      provisionsProcessed: $PropertyDef<'integer', 'nullable', 'single'>;
+      provisionsIngested: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SourceCorpusUri'
+       *   display name: 'RepositoryAnchorId'
        */
-      sourceCorpusUri: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SourceUri'
+       */
+      sourceUri: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

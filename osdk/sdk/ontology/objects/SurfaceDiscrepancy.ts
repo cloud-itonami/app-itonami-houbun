@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { StatuteRecord } from './StatuteRecord.js';
+import type { ArticleProvision } from './ArticleProvision.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,42 +17,40 @@ import type {
 
 export namespace SurfaceDiscrepancy {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'description'
-    | 'detectedAt'
     | 'discrepancyType'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
+    | 'flaggedAt'
     | 'governanceStatus'
-    | 'isResolved'
-    | 'sourceFile'
+    | 'ontologyVerificationState'
+    | 'provisionId'
+    | 'repositoryAnchorId'
+    | 'severity'
+    | 'sourceAuri'
+    | 'sourceBuri'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly flaggedStatute: $SingleLinkAccessor<StatuteRecord>;
+    readonly affectedProvisions: ArticleProvision.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'Description'
-     */
-    readonly description: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'DetectedAt'
-     */
-    readonly detectedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -80,21 +78,51 @@ export namespace SurfaceDiscrepancy {
     /**
      *   property status: active
      *
+     *   display name: 'FlaggedAt'
+     */
+    readonly flaggedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsResolved'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isResolved: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SourceFile'
+     *   display name: 'ProvisionId'
      */
-    readonly sourceFile: $PropType['string'] | undefined;
+    readonly provisionId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'Severity'
+     */
+    readonly severity: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SourceAuri'
+     */
+    readonly sourceAuri: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SourceBuri'
+     */
+    readonly sourceBuri: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +165,7 @@ export interface SurfaceDiscrepancy extends $ObjectTypeDefinition {
     strictProps: SurfaceDiscrepancy.StrictProps;
     requiredProps: 'entityId';
     apiName: 'SurfaceDiscrepancy';
-    description: "Recorded inconsistency between the repository's self-descriptions (AGENTS.md, kotodama.jsonld, PROJECT.jsonld, etc.) as tracked by ADR-0001.";
+    description: 'Flagged discrepancy between textual surfaces of a provision across different sources or versions, per ADR-0001.';
     displayName: 'Surface Discrepancy';
     icon: {
       type: 'blueprint';
@@ -146,13 +174,13 @@ export interface SurfaceDiscrepancy extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      flaggedStatute: $ObjectMetadata.Link<StatuteRecord, false>;
+      affectedProvisions: $ObjectMetadata.Link<ArticleProvision, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -161,21 +189,15 @@ export interface SurfaceDiscrepancy extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'Description'
-       */
-      description: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'DetectedAt'
-       */
-      detectedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -203,21 +225,51 @@ export interface SurfaceDiscrepancy extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'FlaggedAt'
+       */
+      flaggedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsResolved'
+       *   display name: 'OntologyVerificationState'
        */
-      isResolved: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SourceFile'
+       *   display name: 'ProvisionId'
        */
-      sourceFile: $PropertyDef<'string', 'nullable', 'single'>;
+      provisionId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'Severity'
+       */
+      severity: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SourceAuri'
+       */
+      sourceAuri: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SourceBuri'
+       */
+      sourceBuri: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
